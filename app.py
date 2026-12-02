@@ -31,7 +31,8 @@ st.write(
 # API CONFIGURATION
 # -----------------------------
 
-API_KEY = os.getenv("GEMINI_API_KEY")
+API_KEY = st.secrets["GEMINI_API_KEY"]
+st.sidebar.write("API Loaded:", bool(API_KEY))
 
 if not API_KEY:
     st.error("Gemini API key is not configured.")
@@ -39,7 +40,7 @@ if not API_KEY:
 
 client = genai.Client(api_key=API_KEY)
 
-MODEL_NAME = "gemini-2.5-flash"
+MODEL_NAME = "models/gemini-3.5-flash-lite"
 
 # -----------------------------
 # LOAD KNOWLEDGE BASE
@@ -315,11 +316,9 @@ if "pending_question" in st.session_state:
 if prompt:
 
     if not prompt.strip():
-
         st.warning("Please enter a question.")
 
     else:
-
         st.session_state.messages.append({
             "role": "user",
             "content": prompt
@@ -329,19 +328,15 @@ if prompt:
             st.markdown(prompt)
 
         with st.chat_message("assistant"):
-
             with st.spinner("Searching university information..."):
 
                 try:
-
                     answer, sources = generate_answer(prompt)
 
                     st.markdown(answer)
 
                     if sources:
-
                         with st.expander("View information sources"):
-
                             for source in sources:
                                 st.write("📄", source)
 
@@ -351,12 +346,9 @@ if prompt:
                         "sources": sources
                     })
 
-                except Exception:
+                except Exception as e:
 
-                    answer = (
-                        "Sorry, the AI service is temporarily "
-                        "unavailable. Please try again."
-                    )
+                    answer = f"Gemini Error: {str(e)}"
 
                     st.error(answer)
 
